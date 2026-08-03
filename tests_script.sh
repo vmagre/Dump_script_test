@@ -208,9 +208,14 @@ echo -e "${BOLD}${CYAN}[STEP 4] Starting test execution...${RESET}"
 
 run_test "BT_ON_OFF"
 run_test "BT_SCAN"
-run_test "WiFi_OnOff"
+run_test "adsp_remoteproc"
+run_test "cdsp_remoteproc"
+run_test "gpdsp_remoteproc"
+run_test "wpss_remoteproc"
 run_test "AudioRecord"
 run_test "AudioPlayback" "--enable-network-download"
+run_test "hotplug"
+run_test "Sensors"
 run_test "WiFi_Dynamic_IP" "--ssid $SSID --password $PASSWORD"
 
 # ═════════════════════════════════════════════
