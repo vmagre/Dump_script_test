@@ -4,8 +4,38 @@
 #  Qualcomm Linux Test Runner
 # ─────────────────────────────────────────────
 
-SSID="Hydra"
-PASSWORD="K5x48Vz3"
+# ─────────────────────────────────────────────
+#  Parse --ssid and --password from arguments
+#  Usage: sudo bash tests_script.sh --ssid <SSID> --password <PASSWORD>
+#  Falls back to defaults if not provided
+# ─────────────────────────────────────────────
+SSID="-------"
+PASSWORD="----------"
+
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --ssid)
+            SSID="$2"
+            shift 2
+            ;;
+        --password)
+            PASSWORD="$2"
+            shift 2
+            ;;
+        *)
+            echo "[WARN] Unknown argument: $1 (ignored)"
+            shift
+            ;;
+    esac
+done
+
+# Validate that SSID and PASSWORD are not empty
+if [[ -z "$SSID" || -z "$PASSWORD" ]]; then
+    echo "[ERROR] --ssid and --password cannot be empty."
+    echo "Usage: sudo bash tests_script.sh --ssid <SSID> --password <PASSWORD>"
+    exit 1
+fi
+
 REPO_URL="https://github.com/qualcomm-linux/qcom-linux-testkit.git"
 RUNNER_DIR="/var/Runner"
 
@@ -43,22 +73,17 @@ run_test() {
     output=$(cd "$RUNNER_DIR" && ./run-test.sh "$test_name" $extra_args 2>&1 | tee /dev/tty)
 
     # ── Parse the Test Summary block that run-test.sh prints ──────────────
-    # We look for the section after "========== Test Summary =========="
-    # and read PASSED / FAILED / SKIPPED lists.
-
     local status="UNKNOWN"
     local in_summary=0
     local current_section=""
 
     while IFS= read -r line; do
-        # Detect start of summary block
         if echo "$line" | grep -q "Test Summary"; then
             in_summary=1
             continue
         fi
 
         if [[ $in_summary -eq 1 ]]; then
-            # Detect section headers
             if echo "$line" | grep -qE "^PASSED:"; then
                 current_section="PASSED"
                 continue
@@ -70,21 +95,18 @@ run_test() {
                 continue
             fi
 
-            # Trim whitespace
             local trimmed
             trimmed=$(echo "$line" | xargs)
 
-            # Skip empty lines and "None"
             [[ -z "$trimmed" || "$trimmed" == "None" ]] && continue
 
-            # If the trimmed line matches our test name, record the section
             if [[ "$trimmed" == "$test_name" ]]; then
                 status="$current_section"
             fi
         fi
     done <<< "$output"
 
-    # Fallback: if summary block was never found, treat non-zero exit as FAILED
+    # Fallback: if summary block was never found
     if [[ "$status" == "UNKNOWN" ]]; then
         if echo "$output" | grep -qi "error\|fail"; then
             status="FAILED"
