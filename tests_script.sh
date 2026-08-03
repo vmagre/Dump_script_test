@@ -9,8 +9,8 @@
 #  Usage: sudo bash tests_script.sh --ssid <SSID> --password <PASSWORD>
 #  Falls back to defaults if not provided
 # ─────────────────────────────────────────────
-SSID="-------"
-PASSWORD="----------"
+SSID="------------"
+PASSWORD="--------"
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -162,16 +162,28 @@ print_summary() {
 }
 
 # ═════════════════════════════════════════════
-#  STEP 1 – Connect to Wi-Fi
+#  STEP 1 – Connect to Wi-Fi (skip if already connected)
 # ═════════════════════════════════════════════
 echo ""
-echo -e "${BOLD}${CYAN}[STEP 1] Connecting to Wi-Fi: ${SSID}${RESET}"
-sudo nmcli dev wifi connect "$SSID" password "$PASSWORD"
-if [[ $? -ne 0 ]]; then
-    echo -e "${RED}${BOLD}[ERROR] Failed to connect to Wi-Fi. Aborting.${RESET}"
-    exit 1
+echo -e "${BOLD}${CYAN}[STEP 1] Checking Wi-Fi connection...${RESET}"
+
+CURRENT_SSID=$(nmcli -t -f active,ssid dev wifi | grep '^yes' | cut -d: -f2)
+
+if [[ "$CURRENT_SSID" == "$SSID" ]]; then
+    echo -e "${GREEN}[OK] Already connected to '${SSID}'. Skipping Wi-Fi connect.${RESET}"
+else
+    if [[ -n "$CURRENT_SSID" ]]; then
+        echo -e "${YELLOW}[INFO] Currently connected to '${CURRENT_SSID}'. Switching to '${SSID}'...${RESET}"
+    else
+        echo -e "${YELLOW}[INFO] No active Wi-Fi connection. Connecting to '${SSID}'...${RESET}"
+    fi
+    sudo nmcli dev wifi connect "$SSID" password "$PASSWORD"
+    if [[ $? -ne 0 ]]; then
+        echo -e "${RED}${BOLD}[ERROR] Failed to connect to Wi-Fi '${SSID}'. Aborting.${RESET}"
+        exit 1
+    fi
+    echo -e "${GREEN}[OK] Successfully connected to '${SSID}'.${RESET}"
 fi
-echo -e "${GREEN}[OK] Connected to ${SSID}${RESET}"
 
 # ═════════════════════════════════════════════
 #  STEP 2 – Clone repo & set up Runner
