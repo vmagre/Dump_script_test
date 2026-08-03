@@ -9,8 +9,8 @@
 #  Usage: sudo bash tests_script.sh --ssid <SSID> --password <PASSWORD>
 #  Falls back to defaults if not provided
 # ─────────────────────────────────────────────
-SSID="------------"
-PASSWORD="--------"
+SSID=""
+PASSWORD=""
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
