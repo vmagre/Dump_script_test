@@ -177,7 +177,7 @@ else
     else
         echo -e "${YELLOW}[INFO] No active Wi-Fi connection. Connecting to '${SSID}'...${RESET}"
     fi
-    sudo nmcli dev wifi connect "$SSID" password "$PASSWORD"
+    nmcli dev wifi connect "$SSID" password "$PASSWORD"
     if [[ $? -ne 0 ]]; then
         echo -e "${RED}${BOLD}[ERROR] Failed to connect to Wi-Fi '${SSID}'. Aborting.${RESET}"
         exit 1
@@ -205,8 +205,8 @@ fi
 rm -f main.tar.gz
 
 echo -e "${BOLD}${CYAN}[STEP 3] Installing Runner to ${RUNNER_DIR}...${RESET}"
-sudo cp -r qcom-linux-testkit-main/Runner/ /var
-sudo chmod -R a+rwx "$RUNNER_DIR/"
+cp -r qcom-linux-testkit-main/Runner/ /var
+chmod -R a+rwx "$RUNNER_DIR/"
 echo -e "${GREEN}[OK] Runner ready at ${RUNNER_DIR}${RESET}"
 
 # ═════════════════════════════════════════════
