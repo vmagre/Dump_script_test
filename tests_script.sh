@@ -36,7 +36,7 @@ if [[ -z "$SSID" || -z "$PASSWORD" ]]; then
     exit 1
 fi
 
-REPO_URL="https://github.com/qualcomm-linux/qcom-linux-testkit.git"
+REPO_URL="https://github.com/qualcomm-linux/qcom-linux-testkit/archive/refs/heads/main.tar.gz"
 RUNNER_DIR="/var/Runner"
 
 # Associative array to store results  key=TestName  value=PASSED|FAILED|SKIPPED
@@ -186,17 +186,26 @@ else
 fi
 
 # ═════════════════════════════════════════════
-#  STEP 2 – Clone repo & set up Runner
+#  STEP 2 – Download repo & set up Runner
 # ═════════════════════════════════════════════
 echo ""
-echo -e "${BOLD}${CYAN}[STEP 2] Cloning test repository...${RESET}"
-git clone "$REPO_URL"
+echo -e "${BOLD}${CYAN}[STEP 2] Downloading test repository...${RESET}"
+wget -O main.tar.gz "$REPO_URL"
 if [[ $? -ne 0 ]]; then
-    echo -e "${YELLOW}[WARN] Clone failed or repo already exists. Continuing...${RESET}"
+    echo -e "${RED}${BOLD}[ERROR] Failed to download repository. Aborting.${RESET}"
+    exit 1
 fi
 
+echo -e "${BOLD}${CYAN}[STEP 3] Extracting archive...${RESET}"
+tar -xzf main.tar.gz
+if [[ $? -ne 0 ]]; then
+    echo -e "${RED}${BOLD}[ERROR] Failed to extract archive. Aborting.${RESET}"
+    exit 1
+fi
+rm -f main.tar.gz
+
 echo -e "${BOLD}${CYAN}[STEP 3] Installing Runner to ${RUNNER_DIR}...${RESET}"
-sudo cp -r qcom-linux-testkit/Runner/ /var
+sudo cp -r qcom-linux-testkit-main/Runner/ /var
 sudo chmod -R a+rwx "$RUNNER_DIR/"
 echo -e "${GREEN}[OK] Runner ready at ${RUNNER_DIR}${RESET}"
 
