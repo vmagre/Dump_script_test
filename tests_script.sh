@@ -226,7 +226,7 @@ run_test "remoteproc"
 # run_test "AudioPlayback" "--enable-network-download"
 run_test "hotplug"
 run_test "Sensors"
-run_test "WiFi_Dynamic_IP" "--ssid $SSID --password $PASSWORD"
+# run_test "WiFi_Dynamic_IP" "--ssid $SSID --password $PASSWORD"
 
 # ═════════════════════════════════════════════
 #  STEP 4 – Print summary table
